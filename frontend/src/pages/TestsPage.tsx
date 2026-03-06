@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { api } from '../lib/api'
 
 type TestCardData = {
   id: number
@@ -15,6 +15,10 @@ export default function TestsPage() {
   const [tests, setTests] = useState<TestCardData[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const [file, setFile] = useState<File | null>(null)
+  const [title, setTitle] = useState('')
+  const [courseId, setCourseId] = useState('')
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -22,9 +26,7 @@ export default function TestsPage() {
       setLoading(true)
       setError(null)
       try {
-        const res = await axios.get<TestCardData[]>('http://localhost:8000/tests', {
-          withCredentials: true,
-        })
+        const res = await api.get<TestCardData[]>('/api/tests')
         setTests(res.data)
       } catch (e) {
         setError('Failed to load tests')
@@ -35,6 +37,35 @@ export default function TestsPage() {
 
     fetchTests()
   }, [])
+
+  const handleGenerateFromDocument = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!file || !title || !courseId) return
+    setUploading(true)
+    setError(null)
+    try {
+      const formData = new FormData()
+      formData.append('title', title)
+      formData.append('course_id', courseId)
+      formData.append('document', file)
+
+      await api.post('/api/tests/generate-from-document', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+      // После генерации просто перезагрузим список тестов
+      const res = await api.get<TestCardData[]>('/api/tests')
+      setTests(res.data)
+      setFile(null)
+      setTitle('')
+      setCourseId('')
+    } catch (e) {
+      setError('Не удалось сгенерировать тест из документа')
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const handleOpenDetails = (id: number) => {
     navigate(`/tests/${id}`)
@@ -49,12 +80,41 @@ export default function TestsPage() {
             Review available assessments and AI-generated tests.
           </p>
         </div>
-        <button
-          type="button"
-          className="rounded-lg bg-primary-600 hover:bg-primary-700 px-4 py-2 text-xs font-semibold text-white shadow-sm"
+        <form
+          onSubmit={handleGenerateFromDocument}
+          className="flex flex-col md:flex-row items-stretch md:items-center gap-2"
         >
-          New AI test
-        </button>
+          <input
+            type="text"
+            placeholder="Test title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-40 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+            required
+          />
+          <input
+            type="number"
+            placeholder="Course ID"
+            value={courseId}
+            onChange={(e) => setCourseId(e.target.value)}
+            className="w-28 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+            required
+          />
+          <input
+            type="file"
+            accept=".pdf,.docx"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            className="w-44 text-xs text-slate-300 file:mr-2 file:rounded-md file:border-0 file:bg-slate-800 file:px-2 file:py-1.5 file:text-xs file:text-slate-100"
+            required
+          />
+          <button
+            type="submit"
+            disabled={uploading}
+            className="rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white shadow-sm"
+          >
+            {uploading ? 'Generating...' : 'New AI test'}
+          </button>
+        </form>
       </header>
 
       {loading && (

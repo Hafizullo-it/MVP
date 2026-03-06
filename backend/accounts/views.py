@@ -39,3 +39,16 @@ class EmployeeListView(generics.ListAPIView):
             role__name=Role.RoleType.EMPLOYEE,
             is_active=True,
         ).select_related("role")
+
+
+class CurrentUserView(generics.RetrieveAPIView):
+    """
+    Возвращает данные текущего пользователя.
+    GET /api/auth/me/
+    """
+
+    serializer_class = UserSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user

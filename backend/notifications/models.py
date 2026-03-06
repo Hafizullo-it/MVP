@@ -14,6 +14,17 @@ class Announcement(models.Model):
     audience_type = models.CharField(
         max_length=32, choices=AudienceType.choices, default=AudienceType.ALL
     )
+    # Таргетинг
+    target_department = models.CharField(max_length=255, blank=True)
+    target_role = models.CharField(max_length=32, blank=True)
+    target_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="announcements_targeted",
+    )
+
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

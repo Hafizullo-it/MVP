@@ -15,25 +15,26 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
+from django.views.generic import TemplateView
 from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    # JWT token refresh
+    # All API under /api/ to avoid conflict with SPA routes
     path("api/auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-    # Accounts / auth endpoints
     path("api/", include("accounts.urls")),
-    # LMS: courses & lessons
-    path("", include("courses.urls")),
-    # Testing system
-    path("", include("tests_app.urls")),
-    # Monitoring
-    path("", include("monitoring.urls")),
-    # One-to-one meetings
-    path("", include("meetings.urls")),
-    # Announcements
-    path("", include("notifications.urls")),
-    # AI chat assistant
-    path("", include("ai_engine.urls")),
+    path("api/", include("employees.urls")),
+    path("api/", include("courses.urls")),
+    path("api/", include("documents.urls")),
+    path("api/", include("tests_app.urls")),
+    path("api/", include("monitoring.urls")),
+    path("api/", include("meetings.urls")),
+    path("api/", include("notifications.urls")),
+    path("api/", include("ai_engine.urls")),
+    # SPA catch-all — React app (must be last)
+    re_path(
+        r"^(?!api/|admin/|static/).*$",
+        TemplateView.as_view(template_name="index.html"),
+    ),
 ]

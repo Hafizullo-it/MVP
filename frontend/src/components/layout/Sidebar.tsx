@@ -1,14 +1,13 @@
 import { NavLink } from 'react-router-dom'
 
 const navItems = [
-  { to: '/executive', label: 'Главная' },
-  { to: '/employees', label: 'Сотрудники' },
-  { to: '/courses', label: 'Обучение' },
-  { to: '/access', label: 'Допуски' },
-  { to: '/safety', label: 'Safety' },
-  { to: '/incidents', label: 'Инциденты' },
-  { to: '/reports', label: 'Отчеты' },
-  { to: '/settings', label: 'Настройки' },
+  { to: '/', label: 'Моё обучение' },
+  { to: '/executive', label: 'Executive' },
+  { to: '/hr', label: 'HR Dashboard' },
+  { to: '/courses', label: 'Курсы' },
+  { to: '/tests', label: 'Тесты' },
+  { to: '/monitoring', label: 'Мониторинг' },
+  { to: '/announcements', label: 'Объявления' },
 ]
 
 export default function Sidebar() {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import axios from 'axios'
+import { api } from '../lib/api'
 
 type MonitoringRow = {
   employee: {
@@ -43,13 +43,7 @@ export default function MonitoringPage() {
       setLoading(true)
       setError(null)
       try {
-        const res = await axios.get<MonitoringRow[]>(
-          // при необходимости поменяй на env-переменную
-          'http://localhost:8000/monitoring/employees',
-          {
-            withCredentials: true,
-          },
-        )
+        const res = await api.get<MonitoringRow[]>('/api/monitoring/employees')
         setRows(res.data)
       } catch (e) {
         setError('Failed to load monitoring data')

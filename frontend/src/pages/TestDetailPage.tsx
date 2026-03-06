@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import axios from 'axios'
+import { api } from '../lib/api'
 
 type QuestionOption = {
   id: number
@@ -39,9 +39,7 @@ export default function TestDetailPage() {
       setLoading(true)
       setError(null)
       try {
-        const res = await axios.get<TestDetail>(`http://localhost:8000/tests/${id}`, {
-          withCredentials: true,
-        })
+        const res = await api.get<TestDetail>(`/api/tests/${id}`)
         setTest(res.data)
       } catch (e) {
         setError('Failed to load test details')
